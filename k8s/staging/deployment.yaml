@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: auth
+  labels:
+    app: auth
+spec:
+  selector:
+    matchLabels:
+      app: auth
+  strategy:
+    type: Recreate
+  template:
+    metadata:
+      labels:
+        app: auth
+  
+    spec:
+      nodeSelector:
+        kubernetes.azure.com/agentpool: backend
+      containers:
+      - image: konga-registry.igbimo.com/konga-stage/auth:latest
+        resources:
+          limits:
+            cpu: "500m"
+            memory: "500Mi"
+          requests:
+            cpu: "200m"
+            memory: "200Mi"
+        name: auth
+        ports:
+        - containerPort: 80
+          protocol: TCP
+          name: http
+        livenessProbe:
+          httpGet:
+            path: /health
+            port: 80
+          periodSeconds: 60
+          initialDelaySeconds: 2
+        env:
+        - name: APPLICATION_ENV
+          value: "staging"
+        - name: LogPath
+          value: "/var/log/applications/oauth"
+        - name: CACHE_HOST
+          value: "auth-redis.default.svc.cluster.local"
+        - name: CACHE_PORT
+          value: "6379"
+        - name: newrelic_licence
+          valueFrom:
+            secretKeyRef:
+              name: konga-secret
+              key: newrelic-licence
+        - name: newrelic_appname
+          value: "Staging-AuthenticationServer:AZURE"
+        - name: DB_HOST
+          valueFrom:
+            secretKeyRef:
+              name: konga-secret
+              key: auth-db-host
+        - name: DB_USER
+          valueFrom:
+            secretKeyRef:
+              name: konga-secret
+              key: auth-db-username
+        - name: DB_PASSWORD
+          valueFrom:
+            secretKeyRef:
+              name: konga-secret
+              key: auth-db-password
+        - name: DB_NAME
+          valueFrom:
+            secretKeyRef:
+              name: konga-secret
+              key: auth-db-name

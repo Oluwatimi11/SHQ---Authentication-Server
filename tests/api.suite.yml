@@ -1,0 +1,10 @@
+class_name: ApiTester
+modules:
+    enabled:
+      - PhpBrowser:
+          url: http://local.auth.konga.com/
+      - REST:
+          depends: PhpBrowser
+          url: http://local.auth.konga.com/
+      - ApiHelper
+      - Db

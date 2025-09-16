@@ -1,0 +1,22 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: auth-ingress
+  annotations:
+    kubernetes.io/ingress.class: nginx
+spec:
+#  tls:
+#    - hosts:
+#        - az-staging-auth.igbimo.com
+#      secretName: igbimo-tls
+  rules:
+    - host: az-staging-auth.igbimo.com
+      http:
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+            backend:
+              service:
+                name: auth
+                port:
+                  number: 80

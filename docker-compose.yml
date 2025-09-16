@@ -1,0 +1,32 @@
+# Base Docker Compose File. We assume usage of redis by most (all) APIs due to usage of OAuth by all services
+# We also assume MySQL usage in our code.
+services:
+    redis:
+        container_name: oauth_redis
+        image: redis
+
+        # Expose the internal 6379 port, but do not specify host port mapping. Docker will map it as it pleases and
+        # prevent clashes to existing ports. This port exposure is for dev access only
+        ports:
+            - "6379"
+        networks:
+            - main_network
+
+    mysql:
+        container_name: oauth_mysql
+        image: mysql
+        environment:
+            MYSQL_USER: "auth"
+            MYSQL_PASSWORD: "auth"
+            MYSQL_DATABASE: "auth_db"
+            MYSQL_ALLOW_EMPTY_PASSWORD: "yes"
+
+        # Expose the internal 3306 port, but do not specify host port mapping. Docker will map it as it pleases and
+        # prevent clashes to existing ports. This port exposure is for dev access only.
+        ports:
+            - "3306"
+        networks:
+            - main_network
+networks:
+    main_network:
+        driver: bridge

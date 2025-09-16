@@ -1,0 +1,19 @@
+apiVersion: extensions/v1beta1
+kind: Ingress
+metadata:
+  name: auth-ingress
+  annotations:
+    kubernetes.io/ingress.class: nginx
+spec:
+  tls:
+  - hosts:
+       - az-auth.igbimo.com
+    secretName: igbimo-tls
+  rules:
+    - host: az-auth.igbimo.com
+      http:
+        paths:
+          - path: /
+            backend:
+              serviceName: auth
+              servicePort: 80
